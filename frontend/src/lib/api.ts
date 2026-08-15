@@ -61,4 +61,25 @@ export const api = {
     }),
   deleteProject: (id: string) =>
     request<void>(`/projects/${id}`, { method: 'DELETE' }),
+
+  getSubtasks: (taskId: string) => request<any[]>(`/tasks/${taskId}/subtasks`),
+  createSubtask: (taskId: string, data: Record<string, any>) =>
+    request<any>(`/tasks/${taskId}/subtasks`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  updateSubtask: (subtaskId: string, data: Record<string, any>) =>
+    request<any>(`/tasks/subtasks/${subtaskId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    }),
+  deleteSubtask: (subtaskId: string) =>
+    request<void>(`/tasks/subtasks/${subtaskId}`, { method: 'DELETE' }),
+
+  getComments: (taskId: string) => request<any[]>(`/tasks/${taskId}/comments`),
+  createComment: (taskId: string, content: string) =>
+    request<any>(`/tasks/${taskId}/comments`, {
+      method: 'POST',
+      body: JSON.stringify({ content }),
+    }),
 };
