@@ -4,21 +4,21 @@ import { useEffect, useMemo, useState } from 'react';
 import { Plus, Search, LayoutGrid, List as ListIcon } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import { TaskModal } from '@/components/tasks/TaskModal';
+import { TaskDetailPanel } from '@/components/tasks/TaskDetailPanel';
 import { PriorityBadge, Avatar, LabelPill, formatDate } from '@/components/tasks/shared';
 import { Button } from '@/components/ui/Button';
 import { api } from '@/lib/api';
 import { Task, TaskStatus } from '@/types';
 
-const COLUMNS: TaskStatus[] = ['To Do', 'Doing', 'Completed', 'On Hold'];
+const COLUMNS: TaskStatus[] = ['Backlog', 'To Do', 'Doing', 'Completed', 'On Hold'];
 
 export default function TasksPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState<'board' | 'list'>('board');
   const [search, setSearch] = useState('');
-  const [modalTask, setModalTask] = useState<Task | null | undefined>(
-    undefined,
-  );
+  const [creating, setCreating] = useState(false);
+  const [viewingTask, setViewingTask] = useState<Task | null>(null);
   const [modalStatus, setModalStatus] = useState<TaskStatus>('To Do');
 
   const load = async () => {
@@ -45,6 +45,7 @@ export default function TasksPage() {
 
   const grouped = useMemo(() => {
     const map: Record<TaskStatus, Task[]> = {
+      Backlog: [],
       'To Do': [],
       Doing: [],
       Completed: [],
@@ -54,23 +55,23 @@ export default function TasksPage() {
     return map;
   }, [filtered]);
 
-  const handleSave = async (data: Partial<Task>) => {
-    if (modalTask) {
-      const updated = await api.updateTask(modalTask.id, data);
-      setTasks((prev) =>
-        prev.map((t) => (t.id === updated.id ? updated : t)),
-      );
-    } else {
-      const created = await api.createTask(data);
-      setTasks((prev) => [created, ...prev]);
-    }
+  const handleCreate = async (data: Partial<Task>) => {
+    const created = await api.createTask(data);
+    setTasks((prev) => [created, ...prev]);
+  };
+
+  const handleUpdate = async (data: Partial<Task>) => {
+    if (!viewingTask) return;
+    const updated = await api.updateTask(viewingTask.id, data);
+    setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+    setViewingTask(updated);
   };
 
   const handleDelete = async () => {
-    if (!modalTask) return;
-    await api.deleteTask(modalTask.id);
-    setTasks((prev) => prev.filter((t) => t.id !== modalTask.id));
-    setModalTask(undefined);
+    if (!viewingTask) return;
+    await api.deleteTask(viewingTask.id);
+    setTasks((prev) => prev.filter((t) => t.id !== viewingTask.id));
+    setViewingTask(null);
   };
 
   return (
@@ -104,7 +105,7 @@ export default function TasksPage() {
             </div>
             <Button
               onClick={() => {
-                setModalTask(null);
+                setCreating(true);
                 setModalStatus('To Do');
               }}
             >
@@ -128,7 +129,7 @@ export default function TasksPage() {
                   </p>
                   <button
                     onClick={() => {
-                      setModalTask(null);
+                      setCreating(true);
                       setModalStatus(status);
                     }}
                     className="text-base-muted hover:text-base-text"
@@ -140,7 +141,7 @@ export default function TasksPage() {
                   {grouped[status].map((task) => (
                     <button
                       key={task.id}
-                      onClick={() => setModalTask(task)}
+                      onClick={() => setViewingTask(task)}
                       className="rounded-lg border border-base-border bg-base-card p-3 text-left shadow-sm transition-shadow hover:shadow-md"
                     >
                       <p className="mb-2 text-sm font-medium text-base-text">
@@ -193,7 +194,7 @@ export default function TasksPage() {
                       {grouped[status].map((task) => (
                         <tr
                           key={task.id}
-                          onClick={() => setModalTask(task)}
+                          onClick={() => setViewingTask(task)}
                           className="cursor-pointer border-b border-base-border last:border-0 hover:bg-base-sidebar"
                         >
                           <td className="px-3 py-2 text-base-text">
@@ -229,13 +230,21 @@ export default function TasksPage() {
         )}
       </div>
 
-      {modalTask !== undefined && (
+      {creating && (
         <TaskModal
-          task={modalTask}
+          task={null}
           defaultStatus={modalStatus}
-          onClose={() => setModalTask(undefined)}
-          onSave={handleSave}
-          onDelete={modalTask ? handleDelete : undefined}
+          onClose={() => setCreating(false)}
+          onSave={handleCreate}
+        />
+      )}
+
+      {viewingTask && (
+        <TaskDetailPanel
+          task={viewingTask}
+          onClose={() => setViewingTask(null)}
+          onUpdate={handleUpdate}
+          onDelete={handleDelete}
         />
       )}
     </AppShell>

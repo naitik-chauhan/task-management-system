@@ -5,7 +5,7 @@ import { X, Trash2 } from 'lucide-react';
 import { Task, TaskPriority, TaskStatus } from '@/types';
 import { Button } from '@/components/ui/Button';
 
-const STATUSES: TaskStatus[] = ['To Do', 'Doing', 'Completed', 'On Hold'];
+const STATUSES: TaskStatus[] = ['Backlog', 'To Do', 'Doing', 'Completed', 'On Hold'];
 const PRIORITIES: TaskPriority[] = [
   'No Priority',
   'Low',
