@@ -1,4 +1,5 @@
 export enum TaskStatus {
+  BACKLOG = 'Backlog',
   TODO = 'To Do',
   DOING = 'Doing',
   COMPLETED = 'Completed',
