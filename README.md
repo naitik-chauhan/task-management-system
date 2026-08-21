@@ -6,8 +6,8 @@ A full-stack task management app built for the Full Stack Developer (Fresher) te
 
 ## Live Demo
 
-- Frontend: _add your Vercel URL here after deploying_
-- Backend API: _add your Render URL here after deploying_
+- Frontend: https://task-management-system-five-tau.vercel.app
+- Backend API: https://task-management-system-backend-gldw.onrender.com
 
 ## Project Structure
 
