@@ -87,4 +87,4 @@ The Figma file had exporting/copying disabled, so exact color/spacing tokens for
 
 ## Part 2 — Product Understanding
 
-See `PART2.md` for the AbleSpace "Take Data" workflow write-up and UX suggestions.
+See `AbleSpace-Part2-Product-Understanding.pdf` for the AbleSpace "Take Data" workflow write-up and UX suggestions.
